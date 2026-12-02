@@ -49,7 +49,7 @@ const projects = [
     description:
       'A comprehensive multi-store retail management platform featuring POS billing, inventory management, GST invoicing, subscriptions and analytics.',
     technologies: ['React', 'Node.js', 'MongoDB', 'Express'],
-    link: '#contact'
+    link: 'https://store-ease-kappa.vercel.app/'
   },
   {
     number: '02',
@@ -117,6 +117,8 @@ function App() {
   const handleContactSubmit = async (event) => {
     event.preventDefault();
 
+    if (isSending) return;
+
     setContactStatus({
       type: '',
       message: ''
@@ -147,7 +149,8 @@ function App() {
         headers: {
           'Content-Type': 'application/json'
         },
-        body: JSON.stringify(contactForm)
+        body: JSON.stringify(contactForm),
+        signal: AbortSignal.timeout(20000)
       });
 
       const result = await response.json().catch(() => ({}));
@@ -174,7 +177,9 @@ function App() {
       setContactStatus({
         type: 'error',
         message:
-          error.message || 'Something went wrong. Please try again later.'
+          error.name === 'TimeoutError'
+            ? 'Request timed out. Please try again later.'
+            : error.message || 'Something went wrong. Please try again later.'
       });
     } finally {
       setIsSending(false);
@@ -323,7 +328,6 @@ function App() {
                 <Sparkles size={17} />
               </div>
 
-              {/* PROFILE IMAGE */}
               <div className="profile-avatar">
                 <img
                   src="/profile.png"
@@ -331,7 +335,6 @@ function App() {
                   className="profile-photo"
                 />
 
-                {/* HALF OUTSIDE / HALF INSIDE BADGE */}
                 <div className="image-role-tag">
                   <span className="role-dot" />
                   Developer Profile
@@ -358,7 +361,6 @@ function App() {
 
             </div>
 
-            {/* CLEAN CODE FLOATING CARD */}
             <div className="floating-card floating-code">
               <Code2 size={19} />
 
@@ -368,7 +370,6 @@ function App() {
               </div>
             </div>
 
-            {/* CREATIVE DEVELOPER FLOATING CARD */}
             <div className="floating-card floating-spark">
               <Sparkles size={20} />
               <span>Creative Developer</span>
@@ -523,6 +524,12 @@ function App() {
 
                   <a
                     href={project.link}
+                    target={project.name === 'StoreEase' ? '_blank' : undefined}
+                    rel={
+                      project.name === 'StoreEase'
+                        ? 'noopener noreferrer'
+                        : undefined
+                    }
                     aria-label={`View ${project.name}`}
                   >
                     <ArrowUpRight size={21} />
@@ -533,7 +540,23 @@ function App() {
                   {project.type}
                 </span>
 
-                <h3>{project.name}</h3>
+                <h3>
+                  {project.name === 'StoreEase' ? (
+                    <a
+                      href={project.link}
+                      target="_blank"
+                      rel="noopener noreferrer"
+                      style={{
+                        color: 'inherit',
+                        textDecoration: 'none'
+                      }}
+                    >
+                      {project.name}
+                    </a>
+                  ) : (
+                    project.name
+                  )}
+                </h3>
 
                 <p>{project.description}</p>
 
