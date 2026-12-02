@@ -6,6 +6,9 @@ import nodemailer from 'nodemailer';
 import rateLimit from 'express-rate-limit';
 
 const app = express();
+
+app.set('trust proxy', 1);
+
 const PORT = Number(process.env.PORT) || 5000;
 const allowedOrigins = (process.env.CLIENT_ORIGIN || 'http://localhost:5173')
   .split(',')
